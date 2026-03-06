@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# macOS build output
+build/
+*.app
+
+# DMG file (uploaded to GitHub Releases, not tracked in git)
+*.dmg
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# Bundled FFmpeg binary (large binary — download separately, see README)
+assets/ffmpeg/ffmpeg

@@ -1,0 +1,68 @@
+name: Build & Release macOS DMG
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'   # triggers on tags like v1.0.0, v1.2.3
+
+jobs:
+  build:
+    name: Build macOS DMG
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Download bundled FFmpeg
+        run: |
+          curl -L "https://evermeet.cx/ffmpeg/getrelease/zip" -o /tmp/ffmpeg.zip
+          unzip /tmp/ffmpeg.zip -d /tmp/
+          mkdir -p assets/ffmpeg
+          cp /tmp/ffmpeg assets/ffmpeg/ffmpeg
+          chmod +x assets/ffmpeg/ffmpeg
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Enable macOS desktop
+        run: flutter config --enable-macos-desktop
+
+      - name: Build macOS release app
+        run: flutter build macos --release
+
+      - name: Package as DMG
+        run: |
+          mkdir -p /tmp/dmg_staging
+          cp -R "build/macos/Build/Products/Release/mac_video_converter.app" /tmp/dmg_staging/
+          ln -sf /Applications /tmp/dmg_staging/Applications
+          hdiutil create \
+            -volname "Video Converter" \
+            -srcfolder /tmp/dmg_staging \
+            -ov \
+            -format UDZO \
+            -imagekey zlib-level=9 \
+            VideoConverter.dmg
+          ls -lh VideoConverter.dmg
+
+      - name: Create GitHub Release and upload DMG
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Video Converter ${{ github.ref_name }}"
+          body: |
+            ## ⬇️ Download
+
+            1. Download **VideoConverter.dmg** below
+            2. Open the `.dmg` → drag **Video Converter** to Applications
+            3. Launch it!
+
+            > ⚠️ On first launch macOS may warn about an unidentified developer.
+            > Right-click → **Open** → **Open** to bypass Gatekeeper.
+          files: VideoConverter.dmg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
