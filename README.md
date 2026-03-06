@@ -47,7 +47,7 @@
 ### Steps
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/mac-video-converter.git
+git clone https://github.com/prakashbalab24/mac-video-converter.git
 cd mac-video-converter
 
 # Download FFmpeg static binary for macOS
